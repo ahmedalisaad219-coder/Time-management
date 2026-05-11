@@ -1,0 +1,84 @@
+import streamlit as st
+import pandas as pd
+
+# 1. إعدادات الصفحة الأساسية
+st.set_page_config(
+    page_title="FocusFlow | رحلة الإنجاز",
+    page_icon="🚀",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+# 2. تصميم الواجهة (CSS) - ألوان مريحة للعين (Dark Blue & Slate)
+st.markdown("""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+    
+    html, body, [class*="css"] {
+        font-family: 'Tajawal', sans-serif;
+        direction: rtl;
+        text-align: right;
+    }
+    
+    .stApp { background-color: #f8fafc; }
+    
+    /* تصميم الهيدر الرئيسي */
+    .main-header {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        padding: 40px;
+        border-radius: 20px;
+        text-align: center;
+        color: white;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 20px rgba(79, 70, 229, 0.15);
+    }
+    
+    /* ستايل الكروت */
+    .info-card {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        border-right: 6px solid #4f46e5;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    }
+    </style>
+""", unsafe_allow_html=True)
+
+# 3. نظام حفظ البيانات (الذاكرة المؤقتة)
+if 'xp' not in st.session_state: st.session_state.xp = 0
+if 'user_name' not in st.session_state: st.session_state.user_name = ""
+
+# 4. واجهة البداية
+st.markdown('<div class="main-header"><h1>🚀 FocusFlow</h1><p>نظم دراستك، ضاعف تركيزك، واجمع النقاط!</p></div>', unsafe_allow_html=True)
+
+# خانة الاسم (مدخل البداية)
+if st.session_state.user_name == "":
+    col1, col2, col3 = st.columns([1, 2, 1])
+    with col2:
+        st.markdown("<h3 style='text-align:center;'>أهلاً بك! من البطل الذي سيبدأ الإنجاز اليوم؟</h3>", unsafe_allow_html=True)
+        name_input = st.text_input("", placeholder="اكتب اسمك هنا وانطلق...")
+        if st.button("دخول إلى المنصة"):
+            if name_input:
+                st.session_state.user_name = name_input
+                st.balloons()
+                st.rerun()
+else:
+    # القائمة الجانبية (Sidebar)
+    with st.sidebar:
+        st.markdown(f"## مرحباً، {st.session_state.user_name} ✨")
+        # حساب المستوى (كل 100 نقطة ليفل جديد)
+        level = (st.session_state.xp // 100) + 1
+        st.metric("المستوى الحالى", f"Level {level}")
+        st.progress((st.session_state.xp % 100) / 100)
+        st.write(f"إجمالي النقاط: **{st.session_state.xp} XP**")
+        st.write("---")
+        if st.button("تسجيل خروج 🏃"):
+            st.session_state.user_name = ""
+            st.session_state.xp = 0
+            st.rerun()
+
+    # 5. الأقسام الرئيسية (Tabs)
+    tab_tasks, tab_subjects, tab_focus = st.tabs(["✅ المهام", "📚 المواد", "⏳ التركيز"])
+    
+    with tab_tasks:
+        st.info("الخطوة القادمة: سنقوم ببناء نظام المهام الذكي هنا.")
